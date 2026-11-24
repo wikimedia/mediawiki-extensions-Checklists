@@ -103,14 +103,14 @@ class ChecklistStore {
 		if ( $this->exists( $item->getId() ) ) {
 			return $db->update(
 				'checklist_items',
-				$this->dbSerialize( $item ),
+				$this->dbSerialize( $item, $db ),
 				[ 'ci_id' => $item->getId() ],
 				__METHOD__
 			);
 		} else {
 			$re = $db->insert(
 				'checklist_items',
-				array_merge( [ 'ci_id' => $item->getId() ], $this->dbSerialize( $item ) ),
+				array_merge( [ 'ci_id' => $item->getId() ], $this->dbSerialize( $item, $db ) ),
 				__METHOD__
 			);
 			return $re;
@@ -119,17 +119,18 @@ class ChecklistStore {
 
 	/**
 	 * @param ChecklistItem $item
+	 * @param \Wikimedia\Rdbms\IDatabase $db
 	 *
 	 * @return array
 	 */
-	private function dbSerialize( ChecklistItem $item ): array {
+	private function dbSerialize( ChecklistItem $item, \Wikimedia\Rdbms\IDatabase $db ): array {
 		return [
 			'ci_text' => $item->getText(),
 			'ci_value' => $item->getValue(),
 			'ci_page' => $item->getPage()->getId(),
 			'ci_author' => $item->getAuthor()->getId(),
-			'ci_created' => $item->getCreated()->format( 'YmdHis' ),
-			'ci_touched' => $item->getModified()->format( 'YmdHis' ),
+			'ci_created' => $db->timestamp( $item->getCreated()->format( 'YmdHis' ) ),
+			'ci_touched' => $db->timestamp( $item->getModified()->format( 'YmdHis' ) ),
 			'ci_hash' => $item->getHash(),
 		];
 	}
@@ -155,8 +156,8 @@ class ChecklistStore {
 			$row->ci_text,
 			$row->ci_value,
 			$this->titleFactory->newFromRow( $row ),
-			DateTime::createFromFormat( 'YmdHis', $row->ci_created ),
-			DateTime::createFromFormat( 'YmdHis', $row->ci_touched ),
+			DateTime::createFromFormat( 'YmdHis', wfTimestamp( TS_MW, $row->ci_created ) ),
+			DateTime::createFromFormat( 'YmdHis', wfTimestamp( TS_MW, $row->ci_touched ) ),
 			$this->userFactory->newFromId( $row->ci_author )
 		);
 	}
