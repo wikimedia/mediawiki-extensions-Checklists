@@ -27,8 +27,8 @@ class ParserTest extends TestCase {
 	 * @covers \MediaWiki\Extension\Checklists\Parser::deduplicate
 	 */
 	public function testDeduplication() {
-		$textWithDuplicates = $this->getText( 'checklist_with_duplicates' );
-		$expected = $this->getText( 'checklist_with_fixed_duplicates' );
+		$textWithDuplicates = self::getText( 'checklist_with_duplicates' );
+		$expected = self::getText( 'checklist_with_fixed_duplicates' );
 		$parser = new ChecklistParser();
 		$fixed = $parser->deduplicate( $textWithDuplicates, $this->getPageMock( 1 ) );
 		$this->assertSame( $expected, $fixed );
@@ -38,7 +38,7 @@ class ParserTest extends TestCase {
 	 * @covers \MediaWiki\Extension\Checklists\Parser::parse
 	 */
 	public function testIDResolution() {
-		$text = $this->getText( 'checklist_common_id' );
+		$text = self::getText( 'checklist_common_id' );
 		$parser = new ChecklistParser();
 		$items = $parser->parse( $text, $this->getPageMock( 1 ) );
 		$ids = array_map( static function ( $item ) {
@@ -53,7 +53,7 @@ class ParserTest extends TestCase {
 	public function testSetItemCheckStatus() {
 		$parser = new ChecklistParser();
 		$titleMock = $this->getPageMock( 1 );
-		$originalInput = $this->getText( 'checklist' );
+		$originalInput = self::getText( 'checklist' );
 		$items = $parser->parse( $originalInput, $titleMock );
 		foreach ( $items as $item ) {
 			if ( $item['id'] === '89eab160d5b53808cea91533d6b012c4' ) {
@@ -100,7 +100,7 @@ class ParserTest extends TestCase {
 	/**
 	 * @return array[]
 	 */
-	public function provideData() {
+	public static function provideData() {
 		return [
 			[
 				"[] foo Bar ",
@@ -125,8 +125,8 @@ class ParserTest extends TestCase {
 				]
 			],
 			[
-				$this->getText( 'checklist' ),
-				$this->getChecklistData( 'checklist_data' )
+				self::getText( 'checklist' ),
+				self::getChecklistData( 'checklist_data' )
 			],
 		];
 	}
@@ -136,7 +136,7 @@ class ParserTest extends TestCase {
 	 *
 	 * @return false|string
 	 */
-	private function getText( string $string ) {
+	private static function getText( string $string ) {
 		return file_get_contents( __DIR__ . "/../data/$string.txt" );
 	}
 
@@ -145,7 +145,7 @@ class ParserTest extends TestCase {
 	 *
 	 * @return mixed
 	 */
-	private function getChecklistData( string $string ) {
+	private static function getChecklistData( string $string ) {
 		return json_decode( file_get_contents( __DIR__ . "/../data/$string.json" ), 1 );
 	}
 

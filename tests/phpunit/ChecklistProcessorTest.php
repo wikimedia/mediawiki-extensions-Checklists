@@ -69,7 +69,7 @@ class ChecklistProcessorTest extends MediaWikiIntegrationTestCase {
 	/**
 	 * @return array[]
 	 */
-	public function provideDataPostProcess() {
+	public static function provideDataPostProcess() {
 		return [
 			[
 				"/../data/parsoid-html-input.html",
@@ -85,7 +85,7 @@ class ChecklistProcessorTest extends MediaWikiIntegrationTestCase {
 	/**
 	 * @return array[]
 	 */
-	public function provideDataPreProcess() {
+	public static function provideDataPreProcess() {
 		return [
 			[
 				"/../data/parsoid-html-output.html",

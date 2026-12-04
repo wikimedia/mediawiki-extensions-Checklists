@@ -47,7 +47,7 @@ class WikiTextPostProcessorTest extends MediaWikiIntegrationTestCase {
 	/**
 	 * @return array[]
 	 */
-	public function provideDataProcessDOM() {
+	public static function provideDataProcessDOM() {
 		return [
 			[
 				"/../data/parsoid-html-input.html",

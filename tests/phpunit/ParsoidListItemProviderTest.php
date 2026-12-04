@@ -37,7 +37,7 @@ class ParsoidListItemProviderTest extends TestCase {
 	/**
 	 * @return array[]
 	 */
-	public function provideDataCreateNewItem() {
+	public static function provideDataCreateNewItem() {
 		return [
 			[
 				"[]",

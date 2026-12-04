@@ -37,7 +37,7 @@ class ListItemProviderTest extends TestCase {
 	/**
 	 * @return array[]
 	 */
-	public function provideDataCreateNewItem() {
+	public static function provideDataCreateNewItem() {
 		return [
 			[
 				"[]",
