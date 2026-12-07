@@ -9,6 +9,7 @@ CREATE TABLE /*_*/checklist_items (
   ci_value VARBINARY(255) DEFAULT '',
   ci_created BINARY(14) NOT NULL,
   ci_touched BINARY(14) NOT NULL,
+  ci_completed BINARY(14) DEFAULT NULL,
   ci_hash VARBINARY(32) NOT NULL,
   ci_text LONGTEXT DEFAULT NULL,
   PRIMARY KEY(ci_id)

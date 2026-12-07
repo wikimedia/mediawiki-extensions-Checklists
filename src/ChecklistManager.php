@@ -157,7 +157,8 @@ class ChecklistManager {
 			$page,
 			new DateTime( 'now' ),
 			new DateTime( 'now' ),
-			$author
+			$author,
+			$data['value'] ? new DateTime( 'now' ) : null
 		);
 	}
 

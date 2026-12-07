@@ -9,6 +9,7 @@ CREATE TABLE checklist_items (
   ci_value TEXT DEFAULT '',
   ci_created TIMESTAMPTZ NOT NULL,
   ci_touched TIMESTAMPTZ NOT NULL,
+  ci_completed TIMESTAMPTZ DEFAULT NULL,
   ci_hash TEXT NOT NULL,
   ci_text TEXT DEFAULT NULL,
   PRIMARY KEY(ci_id)

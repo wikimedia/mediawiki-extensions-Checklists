@@ -17,5 +17,10 @@ class RunDatabaseUpdates implements LoadExtensionSchemaUpdatesHook {
 			'checklist_items',
 			"$dir/db/$dbType/checklist_items.sql"
 		);
+		$updater->addExtensionField(
+			'checklist_items',
+			'ci_completed',
+			"$dir/db/$dbType/checklist_items_completed_patch.sql"
+		);
 	}
 }

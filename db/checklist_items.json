@@ -50,6 +50,13 @@
 				}
 			},
 			{
+				"name": "ci_completed",
+				"type": "mwtimestamp",
+				"options": {
+					"notnull": false
+				}
+			},
+			{
 				"name": "ci_hash",
 				"type": "binary",
 				"options": {
