@@ -9,6 +9,7 @@ CREATE TABLE /*_*/checklist_items (
   ci_value BLOB DEFAULT '',
   ci_created BLOB NOT NULL,
   ci_touched BLOB NOT NULL,
+  ci_completed BLOB DEFAULT NULL,
   ci_hash BLOB NOT NULL,
   ci_text CLOB DEFAULT NULL,
   PRIMARY KEY(ci_id)

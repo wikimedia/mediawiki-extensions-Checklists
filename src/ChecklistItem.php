@@ -29,6 +29,10 @@ class ChecklistItem implements \JsonSerializable {
 	 * @var UserIdentity|null
 	 */
 	private $author;
+	/**
+	 * @var DateTime|null
+	 */
+	private $completed;
 
 	/**
 	 * @param string $id
@@ -38,10 +42,12 @@ class ChecklistItem implements \JsonSerializable {
 	 * @param DateTime $created
 	 * @param DateTime $modified
 	 * @param UserIdentity|null $author
+	 * @param DateTime|null $completed
 	 */
 	public function __construct(
 		string $id, string $text, string $value, PageIdentity $page,
-		DateTime $created, DateTime $modified, ?UserIdentity $author = null
+		DateTime $created, DateTime $modified, ?UserIdentity $author = null,
+		?DateTime $completed = null
 	) {
 		$this->id = $id;
 		$this->text = $text;
@@ -50,6 +56,7 @@ class ChecklistItem implements \JsonSerializable {
 		$this->created = $created;
 		$this->modified = $modified;
 		$this->author = $author;
+		$this->completed = $completed;
 	}
 
 	/**
@@ -102,6 +109,20 @@ class ChecklistItem implements \JsonSerializable {
 	}
 
 	/**
+	 * @return DateTime|null
+	 */
+	public function getCompleted(): ?DateTime {
+		return $this->completed;
+	}
+
+	/**
+	 * @return bool
+	 */
+	public function isChecked(): bool {
+		return (bool)$this->value;
+	}
+
+	/**
 	 * @return string
 	 */
 	public function getHash(): string {
@@ -114,7 +135,11 @@ class ChecklistItem implements \JsonSerializable {
 	 * @return void
 	 */
 	public function setValue( string $value ) {
+		$wasChecked = $this->isChecked();
 		$this->value = $value;
+		if ( $wasChecked !== $this->isChecked() ) {
+			$this->completed = $this->isChecked() ? new DateTime( 'now' ) : null;
+		}
 	}
 
 	/**
@@ -138,6 +163,7 @@ class ChecklistItem implements \JsonSerializable {
 			'created' => $this->getCreated()->format( 'YmdHis' ),
 			'modified' => $this->getModified()->format( 'YmdHis' ),
 			'author' => $this->getAuthor() ? $this->getAuthor()->getName() : null,
+			'completed' => $this->getCompleted() ? $this->getCompleted()->format( 'YmdHis' ) : null,
 		];
 	}
 }

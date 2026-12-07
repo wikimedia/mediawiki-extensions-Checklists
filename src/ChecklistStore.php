@@ -131,6 +131,9 @@ class ChecklistStore {
 			'ci_author' => $item->getAuthor()->getId(),
 			'ci_created' => $db->timestamp( $item->getCreated()->format( 'YmdHis' ) ),
 			'ci_touched' => $db->timestamp( $item->getModified()->format( 'YmdHis' ) ),
+			'ci_completed' => $item->getCompleted() ?
+				$db->timestamp( $item->getCompleted()->format( 'YmdHis' ) ) :
+				null,
 			'ci_hash' => $item->getHash(),
 		];
 	}
@@ -158,7 +161,10 @@ class ChecklistStore {
 			$this->titleFactory->newFromRow( $row ),
 			DateTime::createFromFormat( 'YmdHis', wfTimestamp( TS_MW, $row->ci_created ) ),
 			DateTime::createFromFormat( 'YmdHis', wfTimestamp( TS_MW, $row->ci_touched ) ),
-			$this->userFactory->newFromId( $row->ci_author )
+			$this->userFactory->newFromId( $row->ci_author ),
+			!empty( $row->ci_completed ) ?
+				DateTime::createFromFormat( 'YmdHis', wfTimestamp( TS_MW, $row->ci_completed ) ) :
+				null
 		);
 	}
 
