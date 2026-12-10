@@ -6,11 +6,13 @@ CREATE TABLE /*_*/checklist_items (
   ci_id VARBINARY(255) NOT NULL,
   ci_page INT UNSIGNED NOT NULL,
   ci_author INT UNSIGNED NOT NULL,
+  ci_author_actor BIGINT UNSIGNED DEFAULT 0 NOT NULL,
   ci_value VARBINARY(255) DEFAULT '',
   ci_created BINARY(14) NOT NULL,
   ci_touched BINARY(14) NOT NULL,
   ci_completed BINARY(14) DEFAULT NULL,
   ci_hash VARBINARY(32) NOT NULL,
   ci_text LONGTEXT DEFAULT NULL,
+  INDEX ci_author_actor (ci_author_actor),
   PRIMARY KEY(ci_id)
 ) /*$wgDBTableOptions*/;

@@ -12,7 +12,8 @@ return [
 			new ChecklistStore(
 				$services->getDBLoadBalancer(),
 				$services->getUserFactory(),
-				$services->getTitleFactory()
+				$services->getTitleFactory(),
+				$services->getActorNormalization()
 			),
 			$services->getRevisionStore(),
 			$services->getPageUpdaterFactory(),

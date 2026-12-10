@@ -27,6 +27,15 @@
 				}
 			},
 			{
+				"name": "ci_author_actor",
+				"type": "bigint",
+				"options": {
+					"unsigned": true,
+					"notnull": true,
+					"default": 0
+				}
+			},
+			{
 				"name": "ci_value",
 				"type": "binary",
 				"options": {
@@ -72,7 +81,13 @@
 				}
 			}
 		],
-		"indexes": [],
+		"indexes": [
+			{
+				"name": "ci_author_actor",
+				"columns": [ "ci_author_actor" ],
+				"unique": false
+			}
+		],
 		"pk": [ "ci_id" ]
 	}
 ]

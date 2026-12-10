@@ -46,6 +46,9 @@
 	"AutoloadNamespaces": {
 		"MediaWiki\\Extension\\Checklists\\": "src/"
 	},
+	"AutoloadClasses": {
+		"PopulateChecklistItemsActor": "maintenance/PopulateChecklistItemsActor.php"
+	},
 	"TestAutoloadNamespaces": {
 		"MediaWiki\\Extension\\Checklists\\Tests\\": "tests/phpunit/"
 	},

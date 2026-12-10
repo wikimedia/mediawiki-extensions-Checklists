@@ -5,6 +5,7 @@ namespace MediaWiki\Extension\Checklists;
 use DateTime;
 use MediaWiki\Page\PageIdentity;
 use MediaWiki\Title\TitleFactory;
+use MediaWiki\User\ActorNormalization;
 use MediaWiki\User\User;
 use MediaWiki\User\UserFactory;
 use stdClass;
@@ -20,6 +21,9 @@ class ChecklistStore {
 	/** @var TitleFactory */
 	private $titleFactory;
 
+	/** @var ActorNormalization */
+	private $actorNormalization;
+
 	/** @var array */
 	private $conds = [];
 
@@ -27,11 +31,16 @@ class ChecklistStore {
 	 * @param ILoadBalancer $loadBalancer
 	 * @param UserFactory $userFactory
 	 * @param TitleFactory $titleFactory
+	 * @param ActorNormalization $actorNormalization
 	 */
-	public function __construct( ILoadBalancer $loadBalancer, UserFactory $userFactory, TitleFactory $titleFactory ) {
+	public function __construct(
+		ILoadBalancer $loadBalancer, UserFactory $userFactory, TitleFactory $titleFactory,
+		ActorNormalization $actorNormalization
+	) {
 		$this->lb = $loadBalancer;
 		$this->userFactory = $userFactory;
 		$this->titleFactory = $titleFactory;
+		$this->actorNormalization = $actorNormalization;
 	}
 
 	/**
@@ -51,7 +60,9 @@ class ChecklistStore {
 	 */
 	public function forUser( User $user ): ChecklistStore {
 		if ( $user->isRegistered() ) {
-			$this->conds['ci_user'] = $user->getId();
+			$db = $this->lb->getConnection( DB_REPLICA );
+			// Users without an actor cannot have items; -1 never matches
+			$this->conds['ci_author_actor'] = $this->actorNormalization->findActorId( $user, $db ) ?? -1;
 		}
 		return $this;
 	}
@@ -76,10 +87,15 @@ class ChecklistStore {
 	public function query( $conds = [] ): array {
 		$db = $this->lb->getConnection( DB_PRIMARY );
 		$res = $db->select(
-			[ 'ci' => 'checklist_items', 'p' => 'page' ],
-			[ 'ci.*', 'p.page_title', 'p.page_id', 'p.page_namespace' ],
-			array_merge( $this->conds, $conds, [ 'page_id = ci_page' ] ),
-			__METHOD__
+			[ 'ci' => 'checklist_items', 'p' => 'page', 'a' => 'actor' ],
+			[ 'ci.*', 'p.page_title', 'p.page_id', 'p.page_namespace', 'a.actor_user', 'a.actor_name' ],
+			array_merge( $this->conds, $conds ),
+			__METHOD__,
+			[],
+			[
+				'p' => [ 'INNER JOIN', 'page_id = ci_page' ],
+				'a' => [ 'LEFT JOIN', 'a.actor_id = ci.ci_author_actor' ]
+			]
 		);
 		$this->conds = [];
 
@@ -129,6 +145,9 @@ class ChecklistStore {
 			'ci_value' => $item->getValue(),
 			'ci_page' => $item->getPage()->getId(),
 			'ci_author' => $item->getAuthor()->getId(),
+			'ci_author_actor' => $item->getAuthor()->isRegistered() ?
+				$this->actorNormalization->acquireActorId( $item->getAuthor(), $db ) :
+				0,
 			'ci_created' => $db->timestamp( $item->getCreated()->format( 'YmdHis' ) ),
 			'ci_touched' => $db->timestamp( $item->getModified()->format( 'YmdHis' ) ),
 			'ci_completed' => $item->getCompleted() ?
@@ -161,11 +180,24 @@ class ChecklistStore {
 			$this->titleFactory->newFromRow( $row ),
 			DateTime::createFromFormat( 'YmdHis', wfTimestamp( TS_MW, $row->ci_created ) ),
 			DateTime::createFromFormat( 'YmdHis', wfTimestamp( TS_MW, $row->ci_touched ) ),
-			$this->userFactory->newFromId( $row->ci_author ),
+			$this->getAuthorFromRow( $row ),
 			!empty( $row->ci_completed ) ?
 				DateTime::createFromFormat( 'YmdHis', wfTimestamp( TS_MW, $row->ci_completed ) ) :
 				null
 		);
+	}
+
+	/**
+	 * @param stdClass $row
+	 *
+	 * @return User
+	 */
+	private function getAuthorFromRow( stdClass $row ): User {
+		if ( $row->actor_name !== null ) {
+			return $this->userFactory->newFromAnyId( $row->actor_user, $row->actor_name, $row->ci_author_actor );
+		}
+		// Actor not populated yet: keep the legacy author, so that persisting the item does not lose it
+		return $this->userFactory->newFromId( (int)$row->ci_author );
 	}
 
 	/**
