@@ -6,6 +6,7 @@ CREATE TABLE /*_*/checklist_items (
   ci_id BLOB NOT NULL,
   ci_page INTEGER UNSIGNED NOT NULL,
   ci_author INTEGER UNSIGNED NOT NULL,
+  ci_author_actor BIGINT UNSIGNED DEFAULT 0 NOT NULL,
   ci_value BLOB DEFAULT '',
   ci_created BLOB NOT NULL,
   ci_touched BLOB NOT NULL,
@@ -14,3 +15,5 @@ CREATE TABLE /*_*/checklist_items (
   ci_text CLOB DEFAULT NULL,
   PRIMARY KEY(ci_id)
 );
+
+CREATE INDEX ci_author_actor ON /*_*/checklist_items (ci_author_actor);

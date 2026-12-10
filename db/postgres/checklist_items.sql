@@ -6,6 +6,7 @@ CREATE TABLE checklist_items (
   ci_id TEXT NOT NULL,
   ci_page INT NOT NULL,
   ci_author INT NOT NULL,
+  ci_author_actor BIGINT DEFAULT 0 NOT NULL,
   ci_value TEXT DEFAULT '',
   ci_created TIMESTAMPTZ NOT NULL,
   ci_touched TIMESTAMPTZ NOT NULL,
@@ -14,3 +15,5 @@ CREATE TABLE checklist_items (
   ci_text TEXT DEFAULT NULL,
   PRIMARY KEY(ci_id)
 );
+
+CREATE INDEX ci_author_actor ON checklist_items (ci_author_actor);
