@@ -2,10 +2,20 @@
 	"@metadata": {
 		"authors": [
 			"Saraiki",
+			"Tauqeerkhansurani",
 			"Umar Shahid"
 		]
 	},
+	"checklists": "چیک لسٹاں",
+	"checklists-desc": "VisualEditor وچ چیک لسٹاں ݙیندی ہے",
+	"checklists-confirm-change-status": "کیا تساں یقینی وے جو ایں چیک لسٹ شے دی حالت بدلݨا چاہندے وے؟ ایندے نال صفحے دی نویں نظرثانی بݨسی",
+	"checklists-not-allowed": "ایہ صفحہ چیک لسٹاں کیتے مناسب کائنی۔ عام وجہ ایہ ہے جو صفحے وچ <code>wikitext</code> مواد ماڈل کائنی یا صفحہ سہارا ݙتے ناں تھاں وچ کائنی",
+	"checklists-ve-tool-title": "کم لسٹ",
+	"checklists-checkbox-dlg-title": "چیک باکس",
 	"checklists-checkbox-dlg-action-done": "تھی ڳیا",
 	"checklists-checkbox-dlg-action-cancel": "منسوخ",
+	"checklists-checkbox-dlg-hide-revision-label": "ایہ پیغام ٻہوں کائنی ݙکھاؤ",
+	"checklists-droplet-checklist-title": "کم لسٹ",
+	"checklists-droplet-checklist-description": "کم لسٹ پائیندی ہے",
 	"checklists-error-set-status": "اسٹیٹس سیٹ کرݨ وچ ناکام"
 }
